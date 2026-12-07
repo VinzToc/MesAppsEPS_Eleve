@@ -1,5 +1,12 @@
 [
  {
+  "v": "1.15.17",
+  "date": "2026-12-07",
+  "items": [
+   "Nouvelle application ReformuBot : tu n'as pas compris la consigne de ton prof ? Le chatbot te la redit plus simplement, étape par étape, avec un exemple ou une image, à l'écrit et à l'oral."
+  ]
+ },
+ {
   "v": "1.15.15",
   "date": "2026-12-01",
   "items": [

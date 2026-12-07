@@ -1,1 +1,1 @@
-const APP_VERSION="1.15.16"; // ← seul endroit à modifier pour changer la version
+const APP_VERSION="1.15.17"; // ← seul endroit à modifier pour changer la version
