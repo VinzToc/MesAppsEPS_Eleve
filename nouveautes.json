@@ -1,5 +1,12 @@
 [
   {
+    "v": "1.18.0",
+    "date": "2026-12-11",
+    "items": [
+      "Sauvegarde automatique dans toutes tes applis : le dossier choisi dans « 🔁 Sauvegarde automatique » est maintenant utilisé aussi par chaque appli élève (StepCarnet, LancerPerf, ObsCoach…), qui y enregistre ta sauvegarde dès que tu saisis quelque chose. Si le navigateur demande de réautoriser le dossier, appuie sur « Reprendre » dans le petit bandeau."
+    ]
+  },
+  {
     "v": "1.17.0",
     "date": "2026-12-11",
     "items": [
