@@ -1,5 +1,12 @@
 [
   {
+    "v": "1.18.0",
+    "date": "2026-12-11",
+    "items": [
+      "Ton professeur peut choisir les applis de ta classe : en scannant son QR code, ton portail n'affiche que les applis prévues pour toi, et ta classe est pré-remplie."
+    ]
+  },
+  {
     "v": "1.17.0",
     "date": "2026-12-11",
     "items": [

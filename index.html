@@ -113,7 +113,7 @@ header img:hover{transform:rotate(-5deg) scale(1.05)}
   <div id="ido" hidden><p class="me" id="idn"></p><div class="row"><button class="btn r" id="idc">Changer d'élève</button></div></div>
   <p class="rgpd" id="idt">🔒 Ces informations restent <b>uniquement sur cet appareil</b>. Elles servent à enregistrer tes résultats dans les applis qui en ont besoin. Sans identification, rien n'est enregistré.</p>
  </div>
- <div class="card"><h2>🎒 Mes applis</h2><div class="grid" id="apps"></div></div>
+ <div class="card"><h2>🎒 Mes applis</h2><p class="rgpd" id="apf" style="margin:0 0 12px" hidden></p><div class="grid" id="apps"></div></div>
  <div class="card" id="dc" hidden><h2>💾 Mes données</h2><ul class="dn" id="dl"></ul>
   <div class="row"><button class="btn b" id="dx">⬇ Exporter mes données (.xlsx)</button><button class="btn b" id="dj">💾 Sauvegarde complète (.json)</button><button class="btn b" id="dq">📱 QR pour mon prof</button><button class="btn r" id="dd">🗑 Effacer mes données</button></div>
   <p class="rgpd">Le fichier .xlsx exporté (un onglet par application, une ligne par saisie) est ta sauvegarde : garde-le sur ton appareil ou ton ENT, réimporte-le si tu changes d'appareil, et remets-le à ton professeur (il l'importe dans Mes Apps EPS). ⚠ Pense à l'exporter avant d'effacer tes données.</p></div>
@@ -127,6 +127,13 @@ header img:hover{transform:rotate(-5deg) scale(1.05)}
 <p class="ver"><a href="#" onclick="voirNouveautes();return false" title="Voir les nouveautés" style="color:inherit">Version <span id="ver"></span> ✨</a> · données stockées uniquement sur cet appareil</p>
 <script src="version.js"></script><script src="eps-core.js"></script><script src="eleve-core.js"></script>
 <script>
+/* Applis choisies par le professeur pour la classe : le lien / QR code du prof contient ?classe=…&apps=id1,id2 (ou ?groupe=…).
+   Le choix est mémorisé sur l'appareil jusqu'au prochain QR code scanné ; ?apps=* rétablit toutes les applis. */
+const FK='EPS_ELEVE_APPS_PROF';
+(()=>{const p=new URLSearchParams(location.search);if(!p.has('apps'))return;const ids=p.get('apps').split(',').map(x=>x.trim()).filter(Boolean);
+ try{if(!ids.length||ids.includes('*'))localStorage.removeItem(FK);else localStorage.setItem(FK,JSON.stringify({apps:ids,classe:p.get('classe')||'',groupe:p.get('groupe')||'',date:Date.now()}))}catch(e){}
+ try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}})();
+const filtreProf=()=>{try{const f=JSON.parse(localStorage.getItem(FK));return f&&Array.isArray(f.apps)&&f.apps.length?f:null}catch(e){return null}};
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 $('#ver').textContent=APP_VERSION;let APPS=[];
 const tc=a=>/^#[0-9a-f]{3,8}\s*,\s*#[0-9a-f]{3,8}$/i.test(a.couleur||'')?` style="--t1:${a.couleur.split(',')[0].trim()};--t2:${a.couleur.split(',')[1].trim()}"`:'';
@@ -188,6 +195,7 @@ async function bkStock(){const p=$('#stp');try{const ok=navigator.storage&&navig
  const b=$('#stb');if(b)b.onclick=async()=>{try{await navigator.storage.persist()}catch(x){}bkStock()}}catch(x){}}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().then(bkStock)}catch(x){}bkStock();
 $('#idf').onsubmit=async ev=>{ev.preventDefault();const f=ev.target;try{await ELEVE.definir({nom:f.nom.value,prenom:f.prenom.value,classe:f.classe.value});f.reset();$('#idm').textContent=''}catch(x){$('#idm').textContent=x.message}};
+(()=>{const F=filtreProf();if(F&&F.classe&&!$('#idf').classe.value)$('#idf').classe.value=F.classe})();
 $('#idx').onclick=()=>{try{localStorage.setItem('EPS_ELEVE_SANS_ID','1')}catch(e){}document.dispatchEvent(new Event('eleve-change'))};
 $('#fi').onchange=async ev=>{const f=ev.target.files[0];ev.target.value='';if(!f)return;const m=$('#im');m.style.color='#ff8f8f';m.textContent='';
  try{if(/\.json$/i.test(f.name)){const n=await bkRestaurer(f);if(n!=null)alert('✅ Sauvegarde restaurée ('+n+' fiche(s)).');return}const r=await ELEVE.importer(f);alert('✅ Sauvegarde restaurée pour '+r.eleve.prenom+' '+r.eleve.nom+(r.multi?'\n(le fichier contenait plusieurs élèves : le premier est sélectionné)':''))}catch(x){m.textContent='❌ '+x.message}};
@@ -207,7 +215,9 @@ function sections(el,T,tf,vide){const on=T.filter(a=>a.url),off=T.filter(a=>!a.u
  el.innerHTML=(ved.length?`<section class="cat ved"><div class="ct">${ved.map(tf).join('')}</div><h3>✨ À la une</h3></section>`:'')
   +ordre.map(k=>`<section class="cat"><div class="ct">${G.get(k).map(tf).join('')}</div><h3>${lib(k)}</h3></section>`).join('')
   +(off.length?`<section class="cat"><div class="ct">${off.map(tf).join('')}</div><h3 class="vide">&nbsp;</h3></section>`:'')}
-fetch('apps.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error('apps.json introuvable (erreur '+r.status+') : le fichier est-il bien à la racine du dépôt ?');return r.json()}).then(A=>{if(!Array.isArray(A))throw new Error('apps.json doit être une liste [ … ] d\'applications.');APPS=A;refresh();sections($('#apps'),A,a=>`<a class="tile ${a.url?'':'off'}"${tc(a)} href="${esc(a.url)}" target="_blank" rel="noopener" title="${esc(a.desc||'')}"><span class="ic">${a.icon?`<img src="${esc(a.icon)}" alt="" width=48 height=48 style="filter:drop-shadow(0 3px 6px #0005)" onerror="this.replaceWith(document.createTextNode('${esc(a.emoji||'🧩')}'))">`:esc(a.emoji||'🧩')}</span><b>${esc(a.nom)}</b></a>`)})
+fetch('apps.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error('apps.json introuvable (erreur '+r.status+') : le fichier est-il bien à la racine du dépôt ?');return r.json()}).then(A=>{if(!Array.isArray(A))throw new Error('apps.json doit être une liste [ … ] d\'applications.');APPS=A;refresh();const F=filtreProf(),V=F?A.filter(a=>a.url&&F.apps.includes(a.id)):A,nm=F&&(F.classe||F.groupe);
+ $('#apf').hidden=!F;if(F)$('#apf').innerHTML='🎯 Applis choisies par ton professeur'+(nm?' pour <b>'+esc(nm)+'</b>':'')+'.';
+ sections($('#apps'),V,a=>`<a class="tile ${a.url?'':'off'}"${tc(a)} href="${esc(a.url)}" target="_blank" rel="noopener" title="${esc(a.desc||'')}"><span class="ic">${a.icon?`<img src="${esc(a.icon)}" alt="" width=48 height=48 style="filter:drop-shadow(0 3px 6px #0005)" onerror="this.replaceWith(document.createTextNode('${esc(a.emoji||'🧩')}'))">`:esc(a.emoji||'🧩')}</span><b>${esc(a.nom)}</b></a>`)})
  .catch(e=>{$('#apps').innerHTML='<p class="err">⚠ Catalogue illisible : '+esc(e.message)+'</p>'});
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
 refresh();
