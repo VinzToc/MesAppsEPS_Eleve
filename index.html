@@ -188,10 +188,15 @@ async function bkStock(){const p=$('#stp');try{const ok=navigator.storage&&navig
  const b=$('#stb');if(b)b.onclick=async()=>{try{await navigator.storage.persist()}catch(x){}bkStock()}}catch(x){}}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().then(bkStock)}catch(x){}bkStock();
 ELEVE.champClasse($('#idf').classe);
-{const b=document.createElement('button');b.type='button';b.className='btn r';b.style.marginTop='8px';b.textContent='📷 Recevoir les classes de mon prof (QR)';
- b.onclick=()=>{const go=()=>QRX.scanner('Classes de ton professeur',o=>{if(!o||o.k!=='CL'||!Array.isArray(o.c))throw new Error('Ce QR code ne contient pas de liste de classes.');const l=ELEVE.definirClasses(o.c);ELEVE.champClasse($('#idf').classe);return'✅ '+l.length+' classe(s) reçue(s) : choisis la tienne dans le menu.'},{continu:false})
+{const idf=$('#idf'),info=document.createElement('p'),vb=document.createElement('button'),b=document.createElement('button');
+ info.className='rgpd';info.style.cssText='margin:6px 0 0;font-size:.8rem';
+ const maj=()=>{const n=ELEVE.classes().length;info.hidden=vb.hidden=!n;info.textContent=n?'📚 '+n+' classe(s) mémorisée(s) : '+ELEVE.classes().slice(0,12).join(', ')+(n>12?'…':'')+'. Les listes de plusieurs professeurs s’additionnent.':''};
+ b.type='button';b.className='btn r';b.style.marginTop='8px';b.textContent='📷 Recevoir les classes de mon prof (QR)';
+ b.onclick=()=>{const go=()=>QRX.scanner('Classes de ton professeur',o=>{if(!o||o.k!=='CL'||!Array.isArray(o.c))throw new Error('Ce QR code ne contient pas de liste de classes.');ELEVE.definirClasses(o.c);ELEVE.champClasse(idf.classe);maj();return'✅ '+o.c.length+' classe(s) reçue(s) : choisis la tienne dans le menu.'},{continu:false})
   ;window.QRX?go():(()=>{const x=document.createElement('script');x.src='biblio-qr.js';x.onload=go;x.onerror=()=>alert('Module QR indisponible hors connexion.');document.head.appendChild(x)})()};
- $('#idf').appendChild(b)}
+ vb.type='button';vb.className='btn';vb.style.cssText='margin-top:8px;margin-left:6px';vb.textContent='🗑 Vider la liste des classes';
+ vb.onclick=()=>{if(!confirm('Vider la liste des classes mémorisée sur cet appareil ?\nTu pourras la récupérer en rouvrant le lien ou le QR de ton professeur.'))return;ELEVE.viderClasses();ELEVE.champClasse(idf.classe);maj()};
+ idf.appendChild(b);idf.appendChild(vb);idf.appendChild(info);maj()}
 $('#idf').onsubmit=async ev=>{ev.preventDefault();const f=ev.target;try{await ELEVE.definir({nom:f.nom.value,prenom:f.prenom.value,classe:f.classe.value});f.reset();$('#idm').textContent=''}catch(x){$('#idm').textContent=x.message}};
 $('#idx').onclick=()=>{try{localStorage.setItem('EPS_ELEVE_SANS_ID','1')}catch(e){}document.dispatchEvent(new Event('eleve-change'))};
 $('#fi').onchange=async ev=>{const f=ev.target.files[0];ev.target.value='';if(!f)return;const m=$('#im');m.style.color='#ff8f8f';m.textContent='';
