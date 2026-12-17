@@ -1,9 +1,16 @@
 [
   {
-    "v": "1.18.0",
-    "date": "2026-12-11",
+    "v": "1.19.0",
+    "date": "2026-12-17",
     "items": [
       "Ton professeur peut choisir les applis de ta classe : en scannant son QR code, ton portail n'affiche que les applis prévues pour toi, et ta classe est pré-remplie."
+    ]
+  },
+  {
+    "v": "1.18.0",
+    "date": "2026-12-17",
+    "items": [
+      "À la première ouverture, tu choisis ta classe dans la liste de ton professeur (reçue par son lien ou son QR code) au lieu de la taper. Bouton « Recevoir les classes de mon prof (QR) » si besoin."
     ]
   },
   {

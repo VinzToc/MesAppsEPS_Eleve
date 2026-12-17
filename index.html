@@ -194,8 +194,13 @@ async function bkStock(){const p=$('#stp');try{const ok=navigator.storage&&navig
  p.innerHTML=ok?'🛡 Stockage protégé : ton navigateur n’effacera pas tes données automatiquement.':'⚠ Stockage non protégé : ton navigateur peut effacer tes données. Fais une sauvegarde de temps en temps. <button class="btn r" id="stb" style="padding:4px 10px;font-size:.78rem">🛡 Protéger</button>';
  const b=$('#stb');if(b)b.onclick=async()=>{try{await navigator.storage.persist()}catch(x){}bkStock()}}catch(x){}}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().then(bkStock)}catch(x){}bkStock();
+ELEVE.champClasse($('#idf').classe);
+{const b=document.createElement('button');b.type='button';b.className='btn r';b.style.marginTop='8px';b.textContent='📷 Recevoir les classes de mon prof (QR)';
+ b.onclick=()=>{const go=()=>QRX.scanner('Classes de ton professeur',o=>{if(!o||o.k!=='CL'||!Array.isArray(o.c))throw new Error('Ce QR code ne contient pas de liste de classes.');const l=ELEVE.definirClasses(o.c);ELEVE.champClasse($('#idf').classe);return'✅ '+l.length+' classe(s) reçue(s) : choisis la tienne dans le menu.'},{continu:false})
+  ;window.QRX?go():(()=>{const x=document.createElement('script');x.src='biblio-qr.js';x.onload=go;x.onerror=()=>alert('Module QR indisponible hors connexion.');document.head.appendChild(x)})()};
+ $('#idf').appendChild(b)}
 $('#idf').onsubmit=async ev=>{ev.preventDefault();const f=ev.target;try{await ELEVE.definir({nom:f.nom.value,prenom:f.prenom.value,classe:f.classe.value});f.reset();$('#idm').textContent=''}catch(x){$('#idm').textContent=x.message}};
-(()=>{const F=filtreProf();if(F&&F.classe&&!$('#idf').classe.value)$('#idf').classe.value=F.classe})();
+(()=>{const F=filtreProf(),i=$('#idf').classe;if(!F||!F.classe||i.value)return;i.value=F.classe;const s=i.previousElementSibling;if(s&&s.tagName==='SELECT'&&[...s.options].some(o=>o.value===F.classe))s.value=F.classe})();
 $('#idx').onclick=()=>{try{localStorage.setItem('EPS_ELEVE_SANS_ID','1')}catch(e){}document.dispatchEvent(new Event('eleve-change'))};
 $('#fi').onchange=async ev=>{const f=ev.target.files[0];ev.target.value='';if(!f)return;const m=$('#im');m.style.color='#ff8f8f';m.textContent='';
  try{if(/\.json$/i.test(f.name)){const n=await bkRestaurer(f);if(n!=null)alert('✅ Sauvegarde restaurée ('+n+' fiche(s)).');return}const r=await ELEVE.importer(f);alert('✅ Sauvegarde restaurée pour '+r.eleve.prenom+' '+r.eleve.nom+(r.multi?'\n(le fichier contenait plusieurs élèves : le premier est sélectionné)':''))}catch(x){m.textContent='❌ '+x.message}};
