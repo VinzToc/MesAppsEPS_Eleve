@@ -24,7 +24,7 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const pub=e=>e?{id:e.id,nom:e.nom,prenom:e.prenom,classe:e.classe}:null;
 /* Liste des classes transmise par le professeur dans le lien / QR du portail (#classes=2MRC2|3A|…) : noms de classes uniquement */
 const KC='EPS_CLASSES_PROF';
-try{const m=/[#&?]classes=([^&]*)/.exec(location.hash+location.search);if(m){const l=decodeURIComponent(m[1]).split('|').map(x=>x.trim()).filter(x=>x&&x.length<=30).slice(0,300);if(l.length)lsSet(KC,JSON.stringify(l))}}catch(e){}
+try{const m=/[#&?]classes=([^&?#]*)/.exec(location.hash+location.search);if(m){const l=decodeURIComponent(m[1]).split('|').map(x=>x.trim()).filter(x=>x&&x.length<=30).slice(0,300);if(l.length)lsSet(KC,JSON.stringify(l))}}catch(e){}
 const listeClasses=()=>{try{const l=JSON.parse(lsGet(KC)||'[]');return Array.isArray(l)?l.filter(x=>typeof x==='string'&&x):[]}catch(e){return[]}};
 const ELEVE={
  classes:listeClasses,
